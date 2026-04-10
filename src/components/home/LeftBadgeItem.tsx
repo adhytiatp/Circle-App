@@ -1,0 +1,26 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+
+type LeftBadgeItemProps = {
+  label: string;
+  icon: IconDefinition;
+  active?: boolean;
+};
+
+const LeftBadgeItem = ({ label, icon, active = false }: LeftBadgeItemProps) => {
+  return (
+    <button
+      type="button"
+      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${
+        active
+          ? "bg-zinc-800/60 font-semibold text-zinc-100"
+          : "text-zinc-300 hover:bg-zinc-800/40"
+      }`}
+    >
+      <FontAwesomeIcon icon={icon} className="w-4" />
+      <span>{label}</span>
+    </button>
+  );
+};
+
+export default LeftBadgeItem;
