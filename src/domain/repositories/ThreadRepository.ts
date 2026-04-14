@@ -29,6 +29,18 @@ type ThreadReplyPreview = {
   };
 };
 
+type ThreadLikeDetail = {
+  id: number;
+  user_id: number;
+  created_at: Date;
+  user: {
+    id: number;
+    username: string;
+    full_name: string | null;
+    photo_profile: string | null;
+  };
+};
+
 export type ThreadComment = {
   id: number;
   thread_id: number;
@@ -58,6 +70,21 @@ export type ThreadComment = {
       photo_profile: string | null;
     };
   }>;
+};
+
+export type ThreadDetail = {
+  id: number;
+  content: string | null;
+  image: string | null;
+  created_at: Date;
+  created_by: number;
+  author: ThreadAuthor;
+  likes: ThreadLikeDetail[];
+  replies: ThreadComment[];
+  _count: {
+    likes: number;
+    replies: number;
+  };
 };
 
 export type ThreadWithRelations = {
@@ -108,10 +135,36 @@ export interface ThreadRepository {
       photo_profile: string | null;
     };
   }>;
-  findById(threadId: number): Promise<{ id: number; created_by: number } | null>;
+  findById(
+    threadId: number,
+  ): Promise<{ id: number; created_by: number; content: string | null; image: string | null } | null>;
   findReplyById(
     replyId: number,
   ): Promise<{ id: number; thread_id: number; parent_reply_id: number | null } | null>;
+  findLikeByThreadAndUser(
+    threadId: number,
+    userId: number,
+  ): Promise<{ id: number; thread_id: number; user_id: number } | null>;
+  createLike(data: { threadId: number; userId: number }): Promise<{
+    id: number;
+    thread_id: number;
+    user_id: number;
+    created_at: Date;
+  }>;
+  deleteLikeById(likeId: number): Promise<void>;
+  updateById(
+    threadId: number,
+    data: {
+      content: string | null;
+    },
+  ): Promise<{
+    id: number;
+    content: string | null;
+    image: string | null;
+    created_at: Date;
+    created_by: number;
+  }>;
+  findThreadDetailById(threadId: number): Promise<ThreadDetail | null>;
   findCommentsByThreadId(threadId: number): Promise<ThreadComment[]>;
   deleteById(threadId: number): Promise<void>;
   findAllWithRelations(): Promise<ThreadWithRelations[]>;

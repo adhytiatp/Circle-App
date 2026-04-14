@@ -1,5 +1,6 @@
 import type {
   ThreadComment,
+  ThreadDetail,
   ThreadRepository,
   ThreadWithRelations,
 } from "../../domain/repositories/ThreadRepository";
@@ -21,6 +22,24 @@ export class PrismaThreadRepository implements ThreadRepository {
       where: { id: threadId },
       select: {
         id: true,
+        created_by: true,
+        content: true,
+        image: true,
+      },
+    });
+  }
+
+  async updateById(threadId: number, data: { content: string | null }) {
+    return prisma.thread.update({
+      where: { id: threadId },
+      data: {
+        content: data.content,
+      },
+      select: {
+        id: true,
+        content: true,
+        image: true,
+        created_at: true,
         created_by: true,
       },
     });
@@ -71,6 +90,42 @@ export class PrismaThreadRepository implements ThreadRepository {
         parent_reply_id: true,
       },
     });
+  }
+
+  async findLikeByThreadAndUser(threadId: number, userId: number) {
+    return prisma.like.findUnique({
+      where: {
+        user_id_thread_id: {
+          user_id: userId,
+          thread_id: threadId,
+        },
+      },
+      select: {
+        id: true,
+        thread_id: true,
+        user_id: true,
+      },
+    });
+  }
+
+  async createLike(data: { threadId: number; userId: number }) {
+    return prisma.like.create({
+      data: {
+        thread_id: data.threadId,
+        user_id: data.userId,
+        created_by: data.userId,
+      },
+      select: {
+        id: true,
+        thread_id: true,
+        user_id: true,
+        created_at: true,
+      },
+    });
+  }
+
+  async deleteLikeById(likeId: number) {
+    await prisma.like.delete({ where: { id: likeId } });
   }
 
   async findCommentsByThreadId(threadId: number): Promise<ThreadComment[]> {
@@ -126,6 +181,114 @@ export class PrismaThreadRepository implements ThreadRepository {
         };
       }),
     );
+  }
+
+  async findThreadDetailById(threadId: number): Promise<ThreadDetail | null> {
+    const thread = await prisma.thread.findUnique({
+      where: { id: threadId },
+      select: {
+        id: true,
+        content: true,
+        image: true,
+        created_at: true,
+        created_by: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            full_name: true,
+            photo_profile: true,
+          },
+        },
+        likes: {
+          orderBy: { created_at: "desc" },
+          select: {
+            id: true,
+            user_id: true,
+            created_at: true,
+            user: {
+              select: {
+                id: true,
+                username: true,
+                full_name: true,
+                photo_profile: true,
+              },
+            },
+          },
+        },
+        replies: {
+          where: { parent_reply_id: null },
+          orderBy: { created_at: "desc" },
+          select: {
+            id: true,
+            thread_id: true,
+            parent_reply_id: true,
+            content: true,
+            image: true,
+            created_at: true,
+            user_id: true,
+            user: {
+              select: {
+                id: true,
+                username: true,
+                full_name: true,
+                photo_profile: true,
+              },
+            },
+            children: {
+              orderBy: { created_at: "asc" },
+              select: {
+                id: true,
+                thread_id: true,
+                parent_reply_id: true,
+                content: true,
+                image: true,
+                created_at: true,
+                user_id: true,
+                user: {
+                  select: {
+                    id: true,
+                    username: true,
+                    full_name: true,
+                    photo_profile: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        _count: {
+          select: {
+            likes: true,
+            replies: true,
+          },
+        },
+      },
+    });
+
+    if (!thread) {
+      return null;
+    }
+
+    const replies = thread.replies.map((comment) => {
+      const { children, ...commentData } = comment;
+      return {
+        ...commentData,
+        replies: children,
+      };
+    });
+
+    return {
+      id: thread.id,
+      content: thread.content,
+      image: thread.image,
+      created_at: thread.created_at,
+      created_by: thread.created_by,
+      author: thread.author,
+      likes: thread.likes,
+      replies,
+      _count: thread._count,
+    };
   }
 
   async deleteById(threadId: number) {

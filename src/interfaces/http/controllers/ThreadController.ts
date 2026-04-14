@@ -2,9 +2,17 @@ import { Response } from "express";
 import { AppError } from "../../../application/errors/AppError";
 import { ThreadService } from "../../../application/services/ThreadService";
 import { PrismaThreadRepository } from "../../../infrastructure/repositories/PrismaThreadRepository";
+import { imageUploadQueue } from "../../../infrastructure/queue/imageUploadQueue";
+import { WebSocketThreadEventPublisher } from "../../../infrastructure/realtime/WebSocketThreadEventPublisher";
+import { fileStorage } from "../../../infrastructure/storage/fileStorage";
 import { AuthRequest } from "../middlewares/authMiddleware";
 
-const threadService = new ThreadService(new PrismaThreadRepository());
+const threadService = new ThreadService(
+  new PrismaThreadRepository(),
+  fileStorage,
+  new WebSocketThreadEventPublisher(),
+  imageUploadQueue,
+);
 
 const handleError = (error: unknown, res: Response) => {
   if (error instanceof AppError) {
@@ -19,7 +27,8 @@ export const createThread = async (req: AuthRequest, res: Response) => {
     const result = await threadService.createThread({
       userId: req.user?.id,
       content: req.body?.content,
-      image: req.body?.image,
+      image: req.body?.image_url ?? req.body?.image,
+      imageFile: req.file,
     });
 
     return res.status(201).json(result);
@@ -31,6 +40,32 @@ export const createThread = async (req: AuthRequest, res: Response) => {
 export const getAllThreads = async (_req: AuthRequest, res: Response) => {
   try {
     const result = await threadService.getAllThreads();
+    return res.status(200).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const updateThread = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await threadService.updateThread({
+      userId: req.user?.id,
+      threadId: Number(req.params.id),
+      content: req.body?.content,
+    });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const getThreadDetail = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await threadService.getThreadDetail({
+      threadId: Number(req.params.id),
+    });
+
     return res.status(200).json(result);
   } catch (error) {
     return handleError(error, res);
@@ -49,10 +84,37 @@ export const createCommentOrReply = async (req: AuthRequest, res: Response) => {
       threadId: Number(req.params.id),
       parentReplyId,
       content: req.body?.content,
-      image: req.body?.image,
+      image: req.body?.image_url ?? req.body?.image,
+      imageFile: req.file,
     });
 
     return res.status(201).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const likeThread = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await threadService.likeThread({
+      userId: req.user?.id,
+      threadId: Number(req.params.id),
+    });
+
+    return res.status(201).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const unlikeThread = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await threadService.unlikeThread({
+      userId: req.user?.id,
+      threadId: Number(req.params.id),
+    });
+
+    return res.status(200).json(result);
   } catch (error) {
     return handleError(error, res);
   }
