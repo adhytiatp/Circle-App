@@ -1,5 +1,4 @@
 import { Box, Text } from "@chakra-ui/react";
-import { useMemo, useState } from "react";
 import type { Thread, ThreadComment } from "../../domain/thread/entities";
 import { formatThreadRelativeTime } from "../../domain/thread/useCases";
 import ThreadCard from "./ThreadCard";
@@ -9,14 +8,20 @@ type ThreadListProps = {
   commentsByThreadId: Record<number, ThreadComment[]>;
   loadingCommentsByThreadId: Record<number, boolean>;
   submittingCommentByThreadId: Record<number, boolean>;
+  likeStateByThreadId: Record<number, { liked: boolean; count: number }>;
   isLoading: boolean;
   currentUserId?: number;
   onLoadComments: (threadId: number) => Promise<void>;
   onCreateCommentOrReply: (input: {
     threadId: number;
     content: string;
+    imageFile?: File | null;
+    imageUrl?: string | null;
     parentReplyId?: number;
   }) => Promise<boolean>;
+  onToggleLike: (threadId: number) => Promise<void>;
+  onOpenThread: (threadId: number) => void;
+  onEditThread: (threadId: number) => void;
   onDeleteThread: (threadId: number) => void;
 };
 
@@ -25,24 +30,16 @@ const ThreadList = ({
   commentsByThreadId,
   loadingCommentsByThreadId,
   submittingCommentByThreadId,
+  likeStateByThreadId,
   isLoading,
   currentUserId,
   onLoadComments,
   onCreateCommentOrReply,
+  onToggleLike,
+  onOpenThread,
+  onEditThread,
   onDeleteThread,
 }: ThreadListProps) => {
-  const [likedThreadIds, setLikedThreadIds] = useState<number[]>([]);
-
-  const likedSet = useMemo(() => new Set(likedThreadIds), [likedThreadIds]);
-
-  const toggleLike = (threadId: number) => {
-    setLikedThreadIds((prev) =>
-      prev.includes(threadId)
-        ? prev.filter((id) => id !== threadId)
-        : [...prev, threadId],
-    );
-  };
-
   if (isLoading) {
     return (
       <Box px={5} py={6}>
@@ -62,9 +59,9 @@ const ThreadList = ({
   return (
     <>
       {threads.map((thread) => {
-        const baseLikeCount = 20 + (thread.id % 280);
-        const isLiked = likedSet.has(thread.id);
-        const likeCount = isLiked ? baseLikeCount + 1 : baseLikeCount;
+        const likeState = likeStateByThreadId[thread.id];
+        const isLiked = likeState?.liked ?? false;
+        const likeCount = likeState?.count ?? thread._count.likes;
         const replyCount = thread._count?.replies ?? 0;
 
         return (
@@ -81,7 +78,9 @@ const ThreadList = ({
             relativeTime={formatThreadRelativeTime(thread.created_at)}
             onLoadComments={onLoadComments}
             onCreateCommentOrReply={onCreateCommentOrReply}
-            onToggleLike={toggleLike}
+            onOpenThread={onOpenThread}
+            onToggleLike={onToggleLike}
+            onEdit={onEditThread}
             onDelete={onDeleteThread}
           />
         );

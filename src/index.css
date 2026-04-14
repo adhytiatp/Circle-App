@@ -6,3 +6,28 @@ body {
   background-color: #121212;
   color: white;
 }
+
+@keyframes uploadPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 195, 63, 0.4);
+    border-color: rgba(0, 195, 63, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(0, 195, 63, 0);
+    border-color: rgba(0, 195, 63, 0.95);
+  }
+}
+
+.image-upload-trigger {
+  border: 1px solid rgba(0, 195, 63, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.image-upload-trigger:hover,
+.image-upload-trigger:focus-visible {
+  animation: uploadPulse 1s ease-in-out infinite;
+  border-color: rgba(0, 195, 63, 0.95);
+  box-shadow: 0 0 0 2px rgba(0, 195, 63, 0.18);
+  transform: translateY(-1px);
+}

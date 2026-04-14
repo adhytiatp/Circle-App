@@ -3,17 +3,19 @@ import type { CreateThreadInput } from "./entities";
 export const buildCreateThreadPayload = (
   content: string,
   image: string,
+  imageFile: File | null,
 ): CreateThreadInput | null => {
   const trimmedContent = content.trim();
   const trimmedImage = image.trim();
 
-  if (!trimmedContent && !trimmedImage) {
+  if (!trimmedContent && !trimmedImage && !imageFile) {
     return null;
   }
 
   return {
     content: trimmedContent || null,
     image: trimmedImage || null,
+    imageFile,
   };
 };
 

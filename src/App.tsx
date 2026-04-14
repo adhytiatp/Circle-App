@@ -5,6 +5,7 @@ import Register from "./pages/register";
 import ForgotPassword from "./pages/forgotPassword";
 import ResetPassword from "./pages/resetPassword";
 import Home from "./pages/home";
+import ThreadDetail from "./pages/threadDetail";
 import type { RootState } from "./store";
 
 function App() {
@@ -17,6 +18,10 @@ function App() {
       <Route
         path="/"
         element={isAuthenticated ? <Home /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/threads/:threadId"
+        element={isAuthenticated ? <ThreadDetail /> : <Navigate to="/login" replace />}
       />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
