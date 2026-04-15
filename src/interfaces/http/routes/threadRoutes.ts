@@ -4,6 +4,7 @@ import {
   createThread,
   deleteThread,
   getAllThreads,
+  searchThreads,
   getThreadDetail,
   getThreadComments,
   likeThread,
@@ -17,6 +18,7 @@ const router = express.Router();
 
 router.post("/", authenticate, uploadThreadImage, createThread);
 router.get("/", authenticate, getAllThreads);
+router.get("/search", authenticate, searchThreads);
 router.get("/:id", authenticate, getThreadDetail);
 router.put("/:id", authenticate, updateThread);
 router.post("/:id/comments", authenticate, uploadReplyImage, createCommentOrReply);

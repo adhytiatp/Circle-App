@@ -168,4 +168,5 @@ export interface ThreadRepository {
   findCommentsByThreadId(threadId: number): Promise<ThreadComment[]>;
   deleteById(threadId: number): Promise<void>;
   findAllWithRelations(): Promise<ThreadWithRelations[]>;
+  searchThreads(query: string, limit: number): Promise<ThreadWithRelations[]>;
 }

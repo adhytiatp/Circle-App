@@ -18,3 +18,7 @@ const upload = multer({
 
 export const uploadThreadImage = upload.single("image");
 export const uploadReplyImage = upload.single("image");
+export const uploadProfileImages = upload.fields([
+  { name: "photo_profile", maxCount: 1 },
+  { name: "background_photo", maxCount: 1 },
+]);

@@ -46,6 +46,24 @@ export const getAllThreads = async (_req: AuthRequest, res: Response) => {
   }
 };
 
+export const searchThreads = async (req: AuthRequest, res: Response) => {
+  try {
+    const limitQuery = req.query.limit;
+    const limit =
+      typeof limitQuery === "string" && limitQuery.trim() !== ""
+        ? Number(limitQuery)
+        : undefined;
+
+    const result = await threadService.searchThreads({
+      query: typeof req.query.q === "string" ? req.query.q : undefined,
+      limit,
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
 export const updateThread = async (req: AuthRequest, res: Response) => {
   try {
     const result = await threadService.updateThread({

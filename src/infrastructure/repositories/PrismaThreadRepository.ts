@@ -353,4 +353,94 @@ export class PrismaThreadRepository implements ThreadRepository {
       },
     });
   }
+
+  async searchThreads(query: string, limit: number): Promise<ThreadWithRelations[]> {
+    return prisma.thread.findMany({
+      where: {
+        OR: [
+          {
+            content: {
+              contains: query,
+              mode: "insensitive",
+            },
+          },
+          {
+            author: {
+              is: {
+                username: {
+                  contains: query,
+                  mode: "insensitive",
+                },
+              },
+            },
+          },
+          {
+            author: {
+              is: {
+                full_name: {
+                  contains: query,
+                  mode: "insensitive",
+                },
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        author: {
+          select: {
+            id: true,
+            username: true,
+            full_name: true,
+            photo_profile: true,
+          },
+        },
+        likes: {
+          take: 5,
+          orderBy: { created_at: "desc" },
+          select: {
+            id: true,
+            user_id: true,
+            user: {
+              select: {
+                id: true,
+                username: true,
+                full_name: true,
+              },
+            },
+          },
+        },
+        replies: {
+          take: 3,
+          where: { parent_reply_id: null },
+          orderBy: { created_at: "desc" },
+          select: {
+            id: true,
+            parent_reply_id: true,
+            content: true,
+            image: true,
+            created_at: true,
+            user: {
+              select: {
+                id: true,
+                username: true,
+                full_name: true,
+                photo_profile: true,
+              },
+            },
+          },
+        },
+        _count: {
+          select: {
+            likes: true,
+            replies: true,
+          },
+        },
+      },
+      orderBy: {
+        created_at: "desc",
+      },
+      take: limit,
+    });
+  }
 }

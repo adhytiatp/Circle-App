@@ -11,6 +11,10 @@ type AuthUser = {
   full_name: string | null;
   email: string;
   password: string;
+  created_at: Date;
+  photo_profile: string | null;
+  background_photo?: string | null;
+  bio: string | null;
 };
 
 export interface AuthRepository {

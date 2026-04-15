@@ -65,6 +65,10 @@ export class AuthService {
         username: user.username,
         email: user.email,
         full_name: user.full_name,
+        created_at: user.created_at,
+        photo_profile: user.photo_profile,
+        background_photo: user.background_photo,
+        bio: user.bio,
       },
     };
   }

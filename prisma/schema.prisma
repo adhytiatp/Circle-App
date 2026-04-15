@@ -8,16 +8,17 @@ datasource db {
 }
 
 model User {
-  id            Int         @id @default(autoincrement())
-  username      String      @unique @db.VarChar(255)
-  full_name     String?     @db.VarChar(255)
-  email         String      @unique @db.VarChar(255)
-  password      String      @db.VarChar(255)
-  photo_profile String?     @db.VarChar(255)
-  bio           String?     @db.VarChar(255)
-  
+  id               Int         @id @default(autoincrement())
+  username         String      @unique @db.VarChar(255)
+  full_name        String?     @db.VarChar(255)
+  email            String      @unique @db.VarChar(255)
+  password         String      @db.VarChar(255)
+  photo_profile    String?     @db.VarChar(255)
+  background_photo String?     @db.VarChar(255)
+  bio              String?     @db.VarChar(255)
+
   created_at    DateTime    @default(now())
-  created_by    Int?     
+  created_by    Int?
   updated_at    DateTime    @updatedAt
   updated_by    Int?
   threads       Thread[]
@@ -30,35 +31,35 @@ model User {
 }
 
 model Thread {
-  id                Int       @id @default(autoincrement())
-  content           String?   @db.VarChar(1000)
-  image             String?   @db.VarChar(255)
-  number_of_replies Int       @default(0) 
-  
-  created_at        DateTime  @default(now())
-  created_by        Int
-  author            User      @relation(fields: [created_by], references: [id], onDelete: Cascade)
-  updated_at        DateTime  @updatedAt
-  updated_by        Int?
+  id                Int      @id @default(autoincrement())
+  content           String?  @db.VarChar(1000)
+  image             String?  @db.VarChar(255)
+  number_of_replies Int      @default(0)
 
-  replies           Reply[]
-  likes             Like[]
+  created_at DateTime @default(now())
+  created_by Int
+  author     User     @relation(fields: [created_by], references: [id], onDelete: Cascade)
+  updated_at DateTime @updatedAt
+  updated_by Int?
+
+  replies Reply[]
+  likes   Like[]
 
   @@map("threads")
 }
 
 model Reply {
-  id              Int      @id @default(autoincrement())
+  id              Int     @id @default(autoincrement())
   user_id         Int
-  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user            User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
   thread_id       Int
-  thread          Thread   @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+  thread          Thread  @relation(fields: [thread_id], references: [id], onDelete: Cascade)
   parent_reply_id Int?
-  parent          Reply?   @relation("ReplyChildren", fields: [parent_reply_id], references: [id], onDelete: Cascade)
-  children        Reply[]  @relation("ReplyChildren")
-  image           String?  @db.VarChar(255)
-  content         String?  @db.VarChar(1000)
-  
+  parent          Reply?  @relation("ReplyChildren", fields: [parent_reply_id], references: [id], onDelete: Cascade)
+  children        Reply[] @relation("ReplyChildren")
+  image           String? @db.VarChar(255)
+  content         String? @db.VarChar(1000)
+
   created_at DateTime @default(now())
   created_by Int?
   updated_at DateTime @updatedAt
@@ -69,12 +70,12 @@ model Reply {
 }
 
 model Like {
-  id         Int      @id @default(autoincrement())
-  user_id    Int
-  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  thread_id  Int
-  thread     Thread   @relation(fields: [thread_id], references: [id], onDelete: Cascade)
-  
+  id        Int    @id @default(autoincrement())
+  user_id   Int
+  user      User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  thread_id Int
+  thread    Thread @relation(fields: [thread_id], references: [id], onDelete: Cascade)
+
   created_at DateTime @default(now())
   created_by Int?
   updated_at DateTime @updatedAt
@@ -84,14 +85,14 @@ model Like {
 }
 
 model Following {
-  id           Int      @id @default(autoincrement())
+  id           Int  @id @default(autoincrement())
   following_id Int
-  following    User     @relation("UserFollowing", fields: [following_id], references: [id], onDelete: Cascade)
+  following    User @relation("UserFollowing", fields: [following_id], references: [id], onDelete: Cascade)
   follower_id  Int
-  follower     User     @relation("UserFollowers", fields: [follower_id], references: [id], onDelete: Cascade)
-  
-  created_at   DateTime @default(now())
-  updated_at   DateTime @updatedAt
+  follower     User @relation("UserFollowers", fields: [follower_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   @@unique([follower_id, following_id])
   @@map("following")

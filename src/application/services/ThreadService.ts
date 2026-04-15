@@ -75,6 +75,22 @@ export class ThreadService {
     return { data: threads };
   }
 
+  async searchThreads(input: { query?: string; limit?: number }) {
+    const { query, limit = 20 } = input;
+    const searchQuery = query?.trim() ?? "";
+    if (!searchQuery) {
+      return { data: [] };
+    }
+
+    const normalizedLimit = Number.isInteger(limit) ? limit : 20;
+    const safeLimit = Math.min(Math.max(normalizedLimit, 1), 50);
+    const threads = await this.threadRepository.searchThreads(
+      searchQuery,
+      safeLimit,
+    );
+    return { data: threads };
+  }
+
   async updateThread(input: {
     userId?: number;
     threadId: number;
