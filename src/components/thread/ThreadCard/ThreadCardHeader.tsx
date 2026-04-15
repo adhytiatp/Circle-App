@@ -52,13 +52,13 @@ const ThreadCardHeader = ({
   return (
     <Flex align="flex-start" justify="space-between" gap={2}>
       <Text minW={0} fontSize="sm">
-        <Text as="span" fontWeight="semibold" color="gray.100">
+        <Text as="span" fontWeight="semibold" className="text-zinc-100">
           {authorName}
         </Text>{" "}
-        <Text as="span" color="gray.500">
+        <Text as="span" className="text-zinc-500">
           @{thread.author.username}
         </Text>{" "}
-        <Text as="span" color="gray.500">
+        <Text as="span" className="text-zinc-500">
           - {relativeTime}
         </Text>
       </Text>

@@ -46,20 +46,26 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#15171c] text-white flex flex-col justify-center items-center font-sans px-6">
-      <div className="w-full max-w-[430px]">
-        <h1 className="text-[#00c33f] text-6xl font-bold tracking-tight mb-3">
-          circle
+    <div className="auth-shell min-h-screen px-6 py-10">
+      <div className="auth-card mx-auto w-full max-w-[460px] rounded-3xl border border-zinc-800/80 bg-[#11131a]/95 p-8 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur">
+        <h1 className="text-[#00c33f] text-5xl font-bold tracking-tight mb-2">
+          Stack
         </h1>
 
-        <h2 className="text-4xl leading-tight font-semibold mb-7">Login to Circle</h2>
+        <h2 className="text-[34px] leading-tight font-semibold text-[#f8fafc] mb-7">
+          Login to Stack
+        </h2>
 
-        {error ? <div className="text-red-400 mb-4 text-sm">{error}</div> : null}
+        {error ? (
+          <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            {error}
+          </div>
+        ) : null}
 
         <form onSubmit={handleLogin} className="flex flex-col gap-3">
           <input
             type="text"
-            className="w-full bg-transparent border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00c33f] transition-colors"
+            className="w-full rounded-xl border border-zinc-700 bg-[#0e1117] px-4 py-3 text-[#e5e7eb] focus:outline-none focus:border-[#00c33f] transition-colors"
             placeholder="Email/Username *"
             value={emailOrUsername}
             onChange={(e) => setEmailOrUsername(e.target.value)}
@@ -68,7 +74,7 @@ const Login = () => {
 
           <input
             type="password"
-            className="w-full bg-transparent border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#00c33f] transition-colors"
+            className="w-full rounded-xl border border-zinc-700 bg-[#0e1117] px-4 py-3 text-[#e5e7eb] focus:outline-none focus:border-[#00c33f] transition-colors"
             placeholder="Password *"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -78,23 +84,23 @@ const Login = () => {
           <div className="text-right">
             <Link
               to="/forgot-password"
-              className="text-sm text-zinc-300 hover:text-white transition-colors"
-            >
+              className="text-sm text-zinc-300 hover:text-zinc-100 transition-colors">
               Forgot password?
             </Link>
           </div>
 
           <button
             type="submit"
-            className="w-full bg-[#00b733] hover:bg-[#00c33f] text-white font-bold py-3 rounded-full mt-1 transition-colors"
-          >
+            className="w-full rounded-full bg-[#00b733] py-3 font-bold text-white transition-colors hover:bg-[#00c33f] mt-1">
             Login
           </button>
         </form>
 
         <div className="mt-5 text-sm text-zinc-400">
           Don&apos;t have an account yet?{" "}
-          <Link to="/register" className="text-[#00c33f] hover:underline font-semibold">
+          <Link
+            to="/register"
+            className="text-[#00c33f] hover:underline font-semibold">
             Create account
           </Link>
         </div>

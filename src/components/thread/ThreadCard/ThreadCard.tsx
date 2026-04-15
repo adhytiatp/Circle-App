@@ -1,75 +1,23 @@
 import { Box, Flex } from "@chakra-ui/react";
-import { useState } from "react";
 import { getInitials } from "../../home";
 import ThreadCardActions from "./ThreadCardActions";
 import ThreadCardContent from "./ThreadCardContent";
 import ThreadCardHeader from "./ThreadCardHeader";
-import ThreadCommentsPanel from "./ThreadCommentsPanel";
 import type { ThreadCardProps } from "./types";
 
 const ThreadCard = ({
   thread,
-  comments,
-  isLoadingComments,
-  isSubmittingComment,
   isOwnThread,
   isLiked,
   likeCount,
   replyCount,
   relativeTime,
-  onLoadComments,
-  onCreateCommentOrReply,
   onOpenThread,
   onToggleLike,
   onEdit,
   onDelete,
 }: ThreadCardProps) => {
   const authorName = thread.author.full_name || thread.author.username;
-  const [isCommentOpen, setIsCommentOpen] = useState(false);
-  const [newComment, setNewComment] = useState("");
-  const [replyTargetId, setReplyTargetId] = useState<number | null>(null);
-  const [replyText, setReplyText] = useState("");
-
-  const handleToggleComments = async () => {
-    const nextOpen = !isCommentOpen;
-    setIsCommentOpen(nextOpen);
-
-    if (nextOpen) {
-      await onLoadComments(thread.id);
-    }
-  };
-
-  const handleSubmitComment = async () => {
-    const success = await onCreateCommentOrReply({
-      threadId: thread.id,
-      content: newComment,
-    });
-
-    if (success) {
-      setNewComment("");
-    }
-  };
-
-  const handleSubmitReply = async () => {
-    if (!replyTargetId) {
-      return;
-    }
-
-    const success = await onCreateCommentOrReply({
-      threadId: thread.id,
-      parentReplyId: replyTargetId,
-      content: replyText,
-    });
-
-    if (success) {
-      setReplyText("");
-      setReplyTargetId(null);
-    }
-  };
-
-  const handleToggleReplyTarget = (commentId: number) => {
-    setReplyTargetId((prev) => (prev === commentId ? null : commentId));
-  };
 
   return (
     <Box borderBottom="1px solid" borderColor="gray.700" px={5} py={4}>
@@ -99,7 +47,7 @@ const ThreadCard = ({
             onDelete={onDelete}
           />
 
-          <ThreadCardContent thread={thread} />
+          <ThreadCardContent thread={thread} onOpenThread={onOpenThread} />
 
           <ThreadCardActions
             threadId={thread.id}
@@ -108,24 +56,7 @@ const ThreadCard = ({
             replyCount={replyCount}
             onOpenThread={onOpenThread}
             onToggleLike={onToggleLike}
-            onToggleComments={handleToggleComments}
           />
-
-          {isCommentOpen ? (
-            <ThreadCommentsPanel
-              comments={comments}
-              isLoadingComments={isLoadingComments}
-              isSubmittingComment={isSubmittingComment}
-              newComment={newComment}
-              replyTargetId={replyTargetId}
-              replyText={replyText}
-              onNewCommentChange={setNewComment}
-              onReplyTextChange={setReplyText}
-              onSubmitComment={handleSubmitComment}
-              onSubmitReply={handleSubmitReply}
-              onToggleReplyTarget={handleToggleReplyTarget}
-            />
-          ) : null}
         </Box>
       </Flex>
     </Box>

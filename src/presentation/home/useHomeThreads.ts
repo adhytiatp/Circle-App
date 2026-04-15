@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { threadRepository } from "../../data/thread/threadRepository";
 import { buildCreateThreadPayload } from "../../domain/thread/useCases";
@@ -25,6 +25,11 @@ export const useHomeThreads = () => {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const commentsByThreadIdRef = useRef<Record<number, ThreadComment[]>>({});
+
+  useEffect(() => {
+    commentsByThreadIdRef.current = commentsByThreadId;
+  }, [commentsByThreadId]);
 
   const loadThreads = useCallback(async () => {
     try {
@@ -41,7 +46,7 @@ export const useHomeThreads = () => {
   }, [currentUserId, dispatch]);
 
   const loadComments = useCallback(async (threadId: number, force = false) => {
-    if (!force && commentsByThreadId[threadId]) {
+    if (!force && commentsByThreadIdRef.current[threadId]) {
       return;
     }
 
@@ -55,7 +60,7 @@ export const useHomeThreads = () => {
     } finally {
       setLoadingCommentsByThreadId((prev) => ({ ...prev, [threadId]: false }));
     }
-  }, [commentsByThreadId]);
+  }, []);
 
   useEffect(() => {
     const apiBase = import.meta.env.VITE_API_BASE_URL;
@@ -71,23 +76,69 @@ export const useHomeThreads = () => {
       wsUrl = `${apiBase.replace(/\/api\/?$/, "").replace(/^http/, "ws").replace(/\/$/, "")}/ws`;
     }
 
-    const socket = new WebSocket(wsUrl);
+    let socket: WebSocket | null = null;
+    let isCancelled = false;
 
-    socket.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data) as { event?: string };
-        if (payload.event === "thread.created") {
-          void loadThreads();
-        }
-      } catch {
-        // Ignore invalid payload from socket.
+    const connectTimer = window.setTimeout(() => {
+      if (isCancelled) {
+        return;
       }
-    };
+
+      socket = new WebSocket(wsUrl);
+
+      socket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data) as {
+            event?: string;
+            data?: { id?: number; threadId?: number };
+          };
+
+          const realtimeEvents = new Set([
+            "thread.created",
+            "thread.updated",
+            "thread.deleted",
+            "thread.liked",
+            "thread.unliked",
+            "thread.comment.created",
+          ]);
+
+          if (payload.event && realtimeEvents.has(payload.event)) {
+            void loadThreads();
+          }
+
+          const changedThreadId = payload.data?.threadId ?? payload.data?.id;
+          if (
+            typeof changedThreadId === "number" &&
+            commentsByThreadIdRef.current[changedThreadId]
+          ) {
+            void loadComments(changedThreadId, true);
+          }
+        } catch {
+          // Ignore invalid payload from socket.
+        }
+      };
+    }, 0);
 
     return () => {
-      socket.close();
+      isCancelled = true;
+      window.clearTimeout(connectTimer);
+      if (!socket) {
+        return;
+      }
+
+      socket.onopen = null;
+      socket.onmessage = null;
+      socket.onerror = null;
+      socket.onclose = null;
+
+      if (
+        socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING
+      ) {
+        socket.close();
+      }
     };
-  }, [loadThreads]);
+  }, [loadComments, loadThreads]);
 
   const createCommentOrReply = async (input: {
     threadId: number;

@@ -1,13 +1,18 @@
-import CircleBrand from "./CircleBrand";
+import StackBrand from "./StackBrand";
 import LeftBadgeItem from "./LeftBadgeItem";
+import { useEffect, useState } from "react";
 import {
   faHouse,
   faMagnifyingGlass,
   faUser,
   faUserGroup,
+  faMoon,
   faRightFromBracket,
+  faSun,
+  faPen,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Link, useLocation } from "react-router-dom";
 
 type LeftSidebarProps = {
   onLogout: () => void;
@@ -15,37 +20,97 @@ type LeftSidebarProps = {
 };
 
 const LeftSidebar = ({ onLogout, onCreatePost }: LeftSidebarProps) => {
+  const [theme, setTheme] = useState<"night" | "day">("night");
+  const location = useLocation();
+  const pathname = location.pathname;
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme-mode");
+    const nextTheme: "night" | "day" = savedTheme === "day" ? "day" : "night";
+    setTheme(nextTheme);
+    document.documentElement.setAttribute("data-theme", nextTheme);
+  }, []);
+
+  const handleToggleTheme = () => {
+    const nextTheme = theme === "night" ? "day" : "night";
+    setTheme(nextTheme);
+    localStorage.setItem("theme-mode", nextTheme);
+    document.documentElement.setAttribute("data-theme", nextTheme);
+  };
+
   return (
-    <aside className="sticky top-0 h-screen w-[86px] shrink-0 border-r border-zinc-800 bg-[#111217] px-3 py-5 lg:w-[260px] lg:px-7 lg:py-6">
-      <div className="hidden lg:block">
-        <CircleBrand />
+    <aside className="sticky top-0 h-screen w-[86px] shrink-0 border-r border-zinc-800 bg-[#0f1014] px-2 py-3 xl:w-[280px] xl:px-4 xl:py-4 app-sidebar">
+      <div className="flex h-full flex-col items-center xl:items-stretch">
+        <Link
+          to="/"
+          className="flex h-12 w-12 items-center justify-center rounded-full text-3xl font-bold text-zinc-100 transition hover:bg-zinc-900 xl:h-auto xl:w-fit xl:justify-start xl:rounded-xl xl:px-4 xl:py-2"
+          aria-label="Home">
+          <span className="xl:hidden">S</span>
+          <span className="hidden xl:block">
+            <StackBrand />
+          </span>
+        </Link>
+
+        <nav className="mt-3 w-full space-y-1.5">
+          <LeftBadgeItem
+            to="/"
+            label="Home"
+            icon={faHouse}
+            active={pathname === "/" || pathname.startsWith("/threads/")}
+          />
+          <LeftBadgeItem
+            to="#"
+            label="Explore"
+            icon={faMagnifyingGlass}
+            active={pathname === "/search"}
+          />
+          <LeftBadgeItem
+            to="#"
+            label="Following"
+            icon={faUserGroup}
+            active={pathname === "/follows"}
+          />
+          <LeftBadgeItem
+            to="#"
+            label="Profile"
+            icon={faUser}
+            active={pathname === "/profile"}
+          />
+        </nav>
+
+        <button
+          type="button"
+          onClick={onCreatePost}
+          className="mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#00b733] text-base font-bold text-white transition hover:bg-[#00c33f] xl:h-auto xl:w-full xl:px-4 xl:py-3 xl:text-lg">
+          <FontAwesomeIcon icon={faPen} className="w-4 xl:hidden" />
+          <span className="hidden xl:inline">Post</span>
+        </button>
+
+        <div className="mt-auto flex w-full flex-col items-center gap-1 pb-2 xl:items-stretch">
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-900 xl:h-auto xl:w-full xl:justify-start xl:gap-3 xl:px-4 xl:py-3">
+            <FontAwesomeIcon
+              icon={theme === "night" ? faSun : faMoon}
+              className="w-5"
+            />
+            <span className="hidden text-base font-medium xl:inline">
+              {theme === "night" ? "Day" : "Night"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-900 xl:h-auto xl:w-full xl:justify-start xl:gap-3 xl:px-4 xl:py-3">
+            <FontAwesomeIcon icon={faRightFromBracket} className="w-5" />
+            <span className="hidden text-base font-medium xl:inline">
+              Logout
+            </span>
+          </button>
+        </div>
       </div>
-      <div className="flex justify-center lg:hidden">
-        <span className="text-3xl font-bold text-[#00b733]">c</span>
-      </div>
-
-      <nav className="mt-8 space-y-2">
-        <LeftBadgeItem label="Home" icon={faHouse} active />
-        <LeftBadgeItem label="Search" icon={faMagnifyingGlass} />
-        <LeftBadgeItem label="Follows" icon={faUserGroup} />
-        <LeftBadgeItem label="Profile" icon={faUser} />
-      </nav>
-
-      <button
-        type="button"
-        onClick={onCreatePost}
-        className="mt-5 flex w-full items-center justify-center rounded-full bg-[#00b733] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#00c33f] lg:text-lg">
-        <span className="lg:hidden">Post</span>
-        <span className="hidden lg:inline">Create Post</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onLogout}
-        className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center rounded-xl px-3 py-2 text-zinc-300 transition hover:bg-zinc-800/40 lg:bottom-7 lg:left-7 lg:translate-x-0 lg:gap-3">
-        <FontAwesomeIcon icon={faRightFromBracket} className="w-4" />
-        <span className="hidden lg:inline">Logout</span>
-      </button>
     </aside>
   );
 };

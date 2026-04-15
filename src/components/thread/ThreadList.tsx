@@ -1,24 +1,13 @@
 import { Box, Text } from "@chakra-ui/react";
-import type { Thread, ThreadComment } from "../../domain/thread/entities";
+import type { Thread } from "../../domain/thread/entities";
 import { formatThreadRelativeTime } from "../../domain/thread/useCases";
 import ThreadCard from "./ThreadCard";
 
 type ThreadListProps = {
   threads: Thread[];
-  commentsByThreadId: Record<number, ThreadComment[]>;
-  loadingCommentsByThreadId: Record<number, boolean>;
-  submittingCommentByThreadId: Record<number, boolean>;
   likeStateByThreadId: Record<number, { liked: boolean; count: number }>;
   isLoading: boolean;
   currentUserId?: number;
-  onLoadComments: (threadId: number) => Promise<void>;
-  onCreateCommentOrReply: (input: {
-    threadId: number;
-    content: string;
-    imageFile?: File | null;
-    imageUrl?: string | null;
-    parentReplyId?: number;
-  }) => Promise<boolean>;
   onToggleLike: (threadId: number) => Promise<void>;
   onOpenThread: (threadId: number) => void;
   onEditThread: (threadId: number) => void;
@@ -27,14 +16,9 @@ type ThreadListProps = {
 
 const ThreadList = ({
   threads,
-  commentsByThreadId,
-  loadingCommentsByThreadId,
-  submittingCommentByThreadId,
   likeStateByThreadId,
   isLoading,
   currentUserId,
-  onLoadComments,
-  onCreateCommentOrReply,
   onToggleLike,
   onOpenThread,
   onEditThread,
@@ -68,16 +52,11 @@ const ThreadList = ({
           <ThreadCard
             key={thread.id}
             thread={thread}
-            comments={commentsByThreadId[thread.id] ?? []}
-            isLoadingComments={Boolean(loadingCommentsByThreadId[thread.id])}
-            isSubmittingComment={Boolean(submittingCommentByThreadId[thread.id])}
             isOwnThread={thread.created_by === currentUserId}
             isLiked={isLiked}
             likeCount={likeCount}
             replyCount={replyCount}
             relativeTime={formatThreadRelativeTime(thread.created_at)}
-            onLoadComments={onLoadComments}
-            onCreateCommentOrReply={onCreateCommentOrReply}
             onOpenThread={onOpenThread}
             onToggleLike={onToggleLike}
             onEdit={onEditThread}

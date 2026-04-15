@@ -2,9 +2,129 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
+  margin: 0;
   background-color: #121212;
   color: white;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+.auth-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(1200px 600px at 20% 10%, rgba(0, 195, 63, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 85% 90%, rgba(8, 47, 73, 0.35), transparent 60%),
+    #090d17;
+}
+
+html[data-theme="day"] {
+  color-scheme: light;
+}
+
+html[data-theme="day"] body {
+  background-color: #eaf0f7;
+  color: #0f172a;
+}
+
+html[data-theme="day"] .auth-shell {
+  background:
+    radial-gradient(1000px 520px at 20% 10%, rgba(16, 185, 129, 0.12), transparent 60%),
+    radial-gradient(1000px 580px at 100% 100%, rgba(59, 130, 246, 0.12), transparent 60%),
+    #eef3f9;
+}
+
+html[data-theme="day"] .auth-card {
+  background: #ffffff !important;
+  border-color: #d5dce7 !important;
+  box-shadow: 0 22px 45px rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-theme="day"] .auth-card h2 {
+  color: #0f172a !important;
+}
+
+html[data-theme="day"] .auth-card input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cfd8e5 !important;
+}
+
+html[data-theme="day"] .bg-\[\#0f1014\],
+html[data-theme="day"] .bg-\[\#111217\],
+html[data-theme="day"] .bg-\[\#15161b\],
+html[data-theme="day"] .bg-\[\#1b1b1f\] {
+  background-color: #f4f7fc !important;
+}
+
+html[data-theme="day"] .bg-zinc-900\/80,
+html[data-theme="day"] .bg-zinc-900\/60,
+html[data-theme="day"] .bg-zinc-900\/40 {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="day"] .text-\[\#f5f5f5\],
+html[data-theme="day"] .text-white {
+  color: #0f172a !important;
+}
+
+html[data-theme="day"] .border-zinc-800 {
+  border-color: #d5dce7 !important;
+}
+
+html[data-theme="day"] .border-zinc-700 {
+  border-color: #c8d2df !important;
+}
+
+html[data-theme="day"] .text-zinc-100,
+html[data-theme="day"] .text-zinc-200 {
+  color: #0f172a !important;
+}
+
+html[data-theme="day"] .text-zinc-300,
+html[data-theme="day"] .text-zinc-400 {
+  color: #334155 !important;
+}
+
+html[data-theme="day"] .text-zinc-500,
+html[data-theme="day"] .text-zinc-600 {
+  color: #5b6b80 !important;
+}
+
+html[data-theme="day"] .placeholder\:text-zinc-500::placeholder {
+  color: #76889f !important;
+}
+
+html[data-theme="day"] .hover\:bg-zinc-800\/40:hover {
+  background-color: #e4ebf5 !important;
+}
+
+html[data-theme="day"] .hover\:bg-zinc-800:hover {
+  background-color: #e9eef6 !important;
+}
+
+html[data-theme="day"] .hover\:border-zinc-700:hover {
+  border-color: #b7c4d6 !important;
+}
+
+html[data-theme="day"] .image-upload-trigger {
+  border-color: rgba(0, 170, 60, 0.45);
 }
 
 @keyframes uploadPulse {

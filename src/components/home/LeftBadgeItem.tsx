@@ -1,25 +1,41 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import { Link } from "react-router-dom";
 
 type LeftBadgeItemProps = {
   label: string;
   icon: IconDefinition;
   active?: boolean;
+  to: string;
 };
 
-const LeftBadgeItem = ({ label, icon, active = false }: LeftBadgeItemProps) => {
+const LeftBadgeItem = ({
+  label,
+  icon,
+  active = false,
+  to,
+}: LeftBadgeItemProps) => {
   return (
-    <button
-      type="button"
-      className={`flex w-full items-center rounded-xl px-3 py-2 text-left transition ${
+    <Link
+      to={to}
+      className={`group mx-auto flex h-12 w-12 items-center justify-center rounded-full text-left text-xl transition xl:mx-0 xl:h-auto xl:w-fit xl:justify-start xl:gap-4 xl:px-4 xl:py-3 ${
         active
-          ? "bg-zinc-800/60 font-semibold text-zinc-100"
-          : "text-zinc-300 hover:bg-zinc-800/40"
-      } justify-center lg:justify-start lg:gap-3`}
+          ? "bg-zinc-900/70 font-bold text-zinc-100"
+          : "text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100"
+      }`}
+      aria-current={active ? "page" : undefined}
     >
-      <FontAwesomeIcon icon={icon} className="w-4" />
-      <span className="hidden lg:inline">{label}</span>
-    </button>
+      <FontAwesomeIcon
+        icon={icon}
+        className={`w-6 transition ${
+          active ? "text-zinc-100" : "text-zinc-300 group-hover:text-zinc-100"
+        }`}
+      />
+      <span
+        className={`hidden text-xl leading-none xl:inline ${active ? "font-bold" : "font-medium"}`}>
+        {label}
+      </span>
+    </Link>
   );
 };
 

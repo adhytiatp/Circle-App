@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        circleGreen: "#1DB954",
+        stackGreen: "#1DB954",
       },
     },
   },

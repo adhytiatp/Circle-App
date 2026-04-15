@@ -1,6 +1,6 @@
 import { Flex } from "@chakra-ui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faComment, faHeart, faUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
+import { faComment, faHeart } from "@fortawesome/free-solid-svg-icons";
 
 type ThreadCardActionsProps = {
   threadId: number;
@@ -9,7 +9,6 @@ type ThreadCardActionsProps = {
   replyCount: number;
   onOpenThread: (threadId: number) => void;
   onToggleLike: (threadId: number) => Promise<void>;
-  onToggleComments: () => Promise<void>;
 };
 
 const ThreadCardActions = ({
@@ -19,7 +18,6 @@ const ThreadCardActions = ({
   replyCount,
   onOpenThread,
   onToggleLike,
-  onToggleComments,
 }: ThreadCardActionsProps) => {
   return (
     <Flex mt={3} align="center" gap={5} color="gray.500" fontSize="sm">
@@ -34,20 +32,11 @@ const ThreadCardActions = ({
 
       <button
         type="button"
-        onClick={() => void onToggleComments()}
+        onClick={() => onOpenThread(threadId)}
         className="flex items-center gap-2 transition hover:text-zinc-200"
       >
         <FontAwesomeIcon icon={faComment} />
         <span>{replyCount} Replies</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onOpenThread(threadId)}
-        className="flex items-center gap-2 transition hover:text-[#00c33f]"
-      >
-        <FontAwesomeIcon icon={faUpRightFromSquare} />
-        <span>Detail</span>
       </button>
     </Flex>
   );

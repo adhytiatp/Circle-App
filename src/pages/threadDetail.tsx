@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { Box, Text } from "@chakra-ui/react";
@@ -63,7 +63,7 @@ const ThreadDetail = () => {
     };
   }, [replyImagePreviewUrl]);
 
-  const loadThreadDetail = async () => {
+  const loadThreadDetail = useCallback(async () => {
     if (!Number.isInteger(parsedThreadId)) {
       setError("ID thread tidak valid.");
       setIsLoading(false);
@@ -105,12 +105,88 @@ const ThreadDetail = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [dispatch, parsedThreadId, user?.id]);
 
   useEffect(() => {
     void loadThreadDetail();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [parsedThreadId]);
+  }, [loadThreadDetail]);
+
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_BASE_URL;
+    const wsFromEnv = import.meta.env.VITE_WS_BASE_URL;
+
+    let wsUrl = import.meta.env.DEV
+      ? "ws://localhost:5000/ws"
+      : `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws`;
+
+    if (wsFromEnv) {
+      wsUrl = `${wsFromEnv.replace(/\/$/, "")}/ws`;
+    } else if (apiBase && /^https?:\/\//.test(apiBase)) {
+      wsUrl = `${apiBase
+        .replace(/\/api\/?$/, "")
+        .replace(/^http/, "ws")
+        .replace(/\/$/, "")}/ws`;
+    }
+
+    let socket: WebSocket | null = null;
+    let isCancelled = false;
+
+    const connectTimer = window.setTimeout(() => {
+      if (isCancelled) {
+        return;
+      }
+
+      socket = new WebSocket(wsUrl);
+
+      socket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data) as {
+            event?: string;
+            data?: { id?: number; threadId?: number };
+          };
+
+          const changedThreadId = payload.data?.threadId ?? payload.data?.id;
+          if (changedThreadId !== parsedThreadId) {
+            return;
+          }
+
+          const realtimeEvents = new Set([
+            "thread.updated",
+            "thread.deleted",
+            "thread.liked",
+            "thread.unliked",
+            "thread.comment.created",
+          ]);
+
+          if (payload.event && realtimeEvents.has(payload.event)) {
+            void loadThreadDetail();
+          }
+        } catch {
+          // Ignore invalid payload from socket.
+        }
+      };
+    }, 0);
+
+    return () => {
+      isCancelled = true;
+      window.clearTimeout(connectTimer);
+      if (!socket) {
+        return;
+      }
+
+      socket.onopen = null;
+      socket.onmessage = null;
+      socket.onerror = null;
+      socket.onclose = null;
+
+      if (
+        socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING
+      ) {
+        socket.close();
+      }
+    };
+  }, [loadThreadDetail, parsedThreadId]);
 
   const handleSubmitReply = async (event: React.FormEvent) => {
     event.preventDefault();
