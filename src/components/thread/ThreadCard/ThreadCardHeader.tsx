@@ -1,5 +1,6 @@
 import { Box, Button, Flex, Text } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import type { Thread } from "../../../domain/thread/entities";
 
 type ThreadCardHeaderProps = {
@@ -52,12 +53,18 @@ const ThreadCardHeader = ({
   return (
     <Flex align="flex-start" justify="space-between" gap={2}>
       <Text minW={0} fontSize="sm">
-        <Text as="span" fontWeight="semibold" className="text-zinc-100">
+        <Link
+          to={`/profile/${thread.author.username}`}
+          className="font-semibold text-zinc-100 hover:underline"
+        >
           {authorName}
-        </Text>{" "}
-        <Text as="span" className="text-zinc-500">
+        </Link>{" "}
+        <Link
+          to={`/profile/${thread.author.username}`}
+          className="text-zinc-500 hover:underline"
+        >
           @{thread.author.username}
-        </Text>{" "}
+        </Link>{" "}
         <Text as="span" className="text-zinc-500">
           - {relativeTime}
         </Text>

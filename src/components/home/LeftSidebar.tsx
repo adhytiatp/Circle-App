@@ -13,6 +13,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Link, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store";
 
 type LeftSidebarProps = {
   onLogout: () => void;
@@ -23,6 +25,16 @@ const LeftSidebar = ({ onLogout, onCreatePost }: LeftSidebarProps) => {
   const [theme, setTheme] = useState<"night" | "day">("night");
   const location = useLocation();
   const pathname = location.pathname;
+  const authUser = useSelector((state: RootState) => state.auth.user);
+  const profileUser = useSelector((state: RootState) => state.profile.data);
+  const currentUsername =
+    (profileUser?.username ?? authUser?.username ?? "").toLowerCase().trim();
+  const profilePathUsername = pathname.startsWith("/profile/")
+    ? pathname.replace("/profile/", "").toLowerCase().trim()
+    : "";
+  const isOwnProfileRoute =
+    pathname === "/profile" ||
+    (Boolean(profilePathUsername) && profilePathUsername === currentUsername);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme-mode");
@@ -59,22 +71,23 @@ const LeftSidebar = ({ onLogout, onCreatePost }: LeftSidebarProps) => {
             active={pathname === "/" || pathname.startsWith("/threads/")}
           />
           <LeftBadgeItem
-            to="#"
-            label="Explore"
+            to="/search"
+            label="Search"
             icon={faMagnifyingGlass}
             active={pathname === "/search"}
           />
           <LeftBadgeItem
-            to="#"
+            to="/follows"
             label="Following"
             icon={faUserGroup}
-            active={pathname === "/follows"}
+            active={pathname.startsWith("/follows")}
           />
           <LeftBadgeItem
-            to="#"
+            to="/profile"
             label="Profile"
             icon={faUser}
-            active={pathname === "/profile"}
+            active={isOwnProfileRoute}
+            disableHover={pathname.startsWith("/profile/") && !isOwnProfileRoute}
           />
         </nav>
 

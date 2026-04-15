@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setLogin } from "../store/authSlice";
+import { setProfile } from "../store/profileSlice";
 import api from "../api/axiosClient";
 
 const Login = () => {
@@ -21,11 +22,31 @@ const Login = () => {
         email: emailOrUsername,
         password,
       });
+      const joinedAt =
+        response.data.user.created_at ?? response.data.user.createdAt ?? null;
+      const normalizedUser = {
+        ...response.data.user,
+        created_at: joinedAt,
+      };
 
       dispatch(
         setLogin({
-          user: response.data.user,
+          user: normalizedUser,
           token: response.data.token,
+        }),
+      );
+      dispatch(
+        setProfile({
+          id: normalizedUser.id,
+          username: normalizedUser.username,
+          email: normalizedUser.email,
+          full_name: normalizedUser.full_name,
+          bio: normalizedUser.bio ?? null,
+          following: 0,
+          followers: 0,
+          joined_at: joinedAt,
+          photo_profile: normalizedUser.photo_profile ?? null,
+          background_photo: normalizedUser.background_photo ?? null,
         }),
       );
 

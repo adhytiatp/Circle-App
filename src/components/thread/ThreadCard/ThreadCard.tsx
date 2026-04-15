@@ -8,6 +8,7 @@ import type { ThreadCardProps } from "./types";
 const ThreadCard = ({
   thread,
   isOwnThread,
+  currentUserPhotoProfile,
   isLiked,
   likeCount,
   replyCount,
@@ -18,6 +19,8 @@ const ThreadCard = ({
   onDelete,
 }: ThreadCardProps) => {
   const authorName = thread.author.full_name || thread.author.username;
+  const authorPhoto =
+    thread.author.photo_profile || (isOwnThread ? currentUserPhotoProfile : null);
 
   return (
     <Box borderBottom="1px solid" borderColor="gray.700" px={5} py={4}>
@@ -28,13 +31,22 @@ const ThreadCard = ({
           shrink={0}
           align="center"
           justify="center"
+          overflow="hidden"
           rounded="full"
           bgGradient="linear(to-br, orange.200, pink.200, cyan.200)"
           color="gray.900"
           fontSize="xs"
           fontWeight="bold"
         >
-          {getInitials(authorName)}
+          {authorPhoto ? (
+            <img
+              src={authorPhoto}
+              alt={authorName}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            getInitials(authorName)
+          )}
         </Flex>
 
         <Box minW={0} flex={1}>

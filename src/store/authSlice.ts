@@ -1,11 +1,13 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-type User = {
+export type User = {
   id: number;
   username: string;
   email: string;
   full_name: string | null;
+  created_at?: string | null;
+  photo_profile?: string | null;
 };
 
 type AuthState = {
@@ -48,6 +50,7 @@ const authSlice = createSlice({
 
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      localStorage.removeItem("profile");
     },
   },
 });

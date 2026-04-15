@@ -3,6 +3,7 @@ import type { Thread } from "../../../domain/thread/entities";
 export type ThreadCardProps = {
   thread: Thread;
   isOwnThread: boolean;
+  currentUserPhotoProfile?: string | null;
   isLiked: boolean;
   likeCount: number;
   replyCount: number;

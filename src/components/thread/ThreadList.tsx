@@ -8,6 +8,7 @@ type ThreadListProps = {
   likeStateByThreadId: Record<number, { liked: boolean; count: number }>;
   isLoading: boolean;
   currentUserId?: number;
+  currentUserPhotoProfile?: string | null;
   onToggleLike: (threadId: number) => Promise<void>;
   onOpenThread: (threadId: number) => void;
   onEditThread: (threadId: number) => void;
@@ -19,6 +20,7 @@ const ThreadList = ({
   likeStateByThreadId,
   isLoading,
   currentUserId,
+  currentUserPhotoProfile,
   onToggleLike,
   onOpenThread,
   onEditThread,
@@ -53,6 +55,7 @@ const ThreadList = ({
             key={thread.id}
             thread={thread}
             isOwnThread={thread.created_by === currentUserId}
+            currentUserPhotoProfile={currentUserPhotoProfile}
             isLiked={isLiked}
             likeCount={likeCount}
             replyCount={replyCount}
