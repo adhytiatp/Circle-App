@@ -12,10 +12,13 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use("/uploads", express.static(path.resolve(process.cwd(), "public", "uploads")));
+app.use(
+  "/uploads",
+  express.static(path.resolve(process.cwd(), "public", "uploads")),
+);
 
 app.get("/", (_req, res) => {
-  res.send("Welcome to Circle API");
+  res.send("Welcome to Stack API");
 });
 
 // Group route endpoints are mounted under /api.

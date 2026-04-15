@@ -108,6 +108,8 @@ export class ThreadService {
       content: trimmedContent || null,
     });
 
+    this.threadEventPublisher?.publishThreadUpdated(updatedThread);
+
     return {
       message: "Thread berhasil diperbarui",
       data: updatedThread,
@@ -204,6 +206,12 @@ export class ThreadService {
       image: resolvedImage,
     });
 
+    this.threadEventPublisher?.publishThreadCommentCreated({
+      threadId,
+      commentId: reply.id,
+      parentReplyId: normalizedParentReplyId,
+    });
+
     return {
       message:
         normalizedParentReplyId === null
@@ -235,6 +243,7 @@ export class ThreadService {
     }
 
     const like = await this.threadRepository.createLike({ threadId, userId });
+    this.threadEventPublisher?.publishThreadLiked({ threadId, userId });
     return {
       message: "Thread berhasil di-like",
       data: like,
@@ -263,6 +272,7 @@ export class ThreadService {
     }
 
     await this.threadRepository.deleteLikeById(existingLike.id);
+    this.threadEventPublisher?.publishThreadUnliked({ threadId, userId });
     return { message: "Like berhasil dihapus" };
   }
 
@@ -303,6 +313,7 @@ export class ThreadService {
     }
 
     await this.threadRepository.deleteById(threadId);
+    this.threadEventPublisher?.publishThreadDeleted({ threadId });
     return { message: "Thread berhasil dihapus" };
   }
 }
