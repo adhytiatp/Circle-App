@@ -37,6 +37,7 @@ function App() {
     if (!isAuthenticated || !authUserId) {
       return;
     }
+    // websocket realtime
 
     const apiBase = import.meta.env.VITE_API_BASE_URL;
     const wsFromEnv = import.meta.env.VITE_WS_BASE_URL;
@@ -117,39 +118,58 @@ function App() {
 
   return (
     <Routes>
+      {/* // postingan */}
       <Route
         path="/"
         element={isAuthenticated ? <Home /> : <Navigate to="/login" replace />}
       />
+      {/* // thread */}
       <Route
         path="/threads/:threadId"
         element={
           isAuthenticated ? <ThreadDetail /> : <Navigate to="/login" replace />
         }
       />
+      {/* // my profile */}
       <Route
         path="/profile"
-        element={isAuthenticated ? <ProfilePage /> : <Navigate to="/login" replace />}
+        element={
+          isAuthenticated ? <ProfilePage /> : <Navigate to="/login" replace />
+        }
       />
+      {/* // profile */}
       <Route
         path="/profile/:username"
-        element={isAuthenticated ? <ProfilePage /> : <Navigate to="/login" replace />}
+        element={
+          isAuthenticated ? <ProfilePage /> : <Navigate to="/login" replace />
+        }
       />
+      {/* // followers */}
       <Route
         path="/follows"
-        element={isAuthenticated ? <FollowsPage /> : <Navigate to="/login" replace />}
+        element={
+          isAuthenticated ? <FollowsPage /> : <Navigate to="/login" replace />
+        }
       />
       <Route
         path="/follows/:username"
-        element={isAuthenticated ? <FollowsPage /> : <Navigate to="/login" replace />}
+        element={
+          isAuthenticated ? <FollowsPage /> : <Navigate to="/login" replace />
+        }
       />
       <Route
         path="/search"
-        element={isAuthenticated ? <SearchPage /> : <Navigate to="/login" replace />}
+        element={
+          isAuthenticated ? <SearchPage /> : <Navigate to="/login" replace />
+        }
       />
+      {/* // login */}
       <Route path="/login" element={<Login />} />
+      {/* // register */}
       <Route path="/register" element={<Register />} />
+      {/* // forgot password */}
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      {/* // reset password */}
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

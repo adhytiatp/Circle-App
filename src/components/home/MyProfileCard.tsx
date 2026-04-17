@@ -1,129 +1,66 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import type { RootState } from "../../store";
 import { getInitials } from "./utils";
 
-type ProfileUpdatePayload = {
-  full_name?: string | null;
-  username?: string;
-  bio?: string | null;
-};
+const MyProfileCard = () => {
+  const navigate = useNavigate();
+  const profile = useSelector((state: RootState) => state.profile.data);
 
-type MyProfileCardProps = {
-  displayName: string;
-  profileHandle: string;
-  bio: string;
-  following: number;
-  followers: number;
-  onUpdateProfile: (payload: ProfileUpdatePayload) => void;
-};
+  const displayName = useMemo(() => {
+    if (!profile) return "Guest";
+    return profile.full_name || profile.username;
+  }, [profile]);
 
-const MyProfileCard = ({
-  displayName,
-  profileHandle,
-  bio,
-  following,
-  followers,
-  onUpdateProfile,
-}: MyProfileCardProps) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [fullNameInput, setFullNameInput] = useState(displayName);
-  const [usernameInput, setUsernameInput] = useState(profileHandle.replace("@", ""));
-  const [bioInput, setBioInput] = useState(bio);
+  const profileHandle = useMemo(() => {
+    if (!profile) return "@guest";
+    return `@${profile.username}`;
+  }, [profile]);
 
-  const canSave = useMemo(
-    () => usernameInput.trim().length > 0,
-    [usernameInput],
-  );
-
-  const handleStartEdit = () => {
-    setFullNameInput(displayName);
-    setUsernameInput(profileHandle.replace("@", ""));
-    setBioInput(bio);
-    setIsEditing(true);
-  };
-
-  const handleSave = () => {
-    const normalizedUsername = usernameInput.trim().replace(/^@+/, "");
-    if (!normalizedUsername) {
-      return;
-    }
-
-    onUpdateProfile({
-      full_name: fullNameInput.trim() || null,
-      username: normalizedUsername,
-      bio: bioInput.trim() || null,
-    });
-    setIsEditing(false);
-  };
+  const bio =
+    profile?.bio?.trim() || "picked over by the worms, and weird fishes";
+  const following = profile?.following ?? 0;
+  const followers = profile?.followers ?? 0;
+  const photoProfile = profile?.photo_profile ?? null;
+  const backgroundPhoto = profile?.background_photo ?? null;
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
-      <h3 className="text-2xl font-bold">My Profile</h3>
-      <div className="mt-4 h-20 rounded-xl bg-gradient-to-r from-[#c6dc8e] via-[#e8d88f] to-[#8de7d4]" />
+    <button
+      type="button"
+      onClick={() => navigate("/profile")}
+      className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 text-left transition hover:border-zinc-700 hover:bg-zinc-900">
+      <h3 className="text-3xl font-bold">My Profile</h3>
+      <div
+        className="mt-4 h-20 rounded-xl bg-gradient-to-r from-[#c6dc8e] via-[#e8d88f] to-[#8de7d4] bg-cover bg-center"
+        style={
+          backgroundPhoto
+            ? { backgroundImage: `url(${backgroundPhoto})` }
+            : undefined
+        }
+      />
       <div className="-mt-7 flex items-end justify-between">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-zinc-900 bg-gradient-to-br from-[#ffd9a8] via-[#f4c8ff] to-[#9ad9ff] text-lg font-bold text-zinc-900">
-          {getInitials(displayName)}
+        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-4 border-zinc-900 bg-gradient-to-br from-[#ffd9a8] via-[#f4c8ff] to-[#9ad9ff] text-lg font-bold text-zinc-900">
+          {photoProfile ? (
+            <img
+              src={photoProfile}
+              alt={displayName}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            getInitials(displayName)
+          )}
         </div>
-
-        {isEditing ? (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setIsEditing(false)}
-              className="rounded-full border border-zinc-600 px-3 py-1 text-xs">
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!canSave}
-              className="rounded-full bg-[#00b733] px-3 py-1 text-xs font-semibold text-white disabled:opacity-70">
-              Save
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={handleStartEdit}
-            className="rounded-full border border-zinc-600 px-4 py-1 text-sm">
-            Edit Profile
-          </button>
-        )}
       </div>
 
-      {isEditing ? (
-        <div className="mt-3 space-y-2 text-sm">
-          <input
-            value={fullNameInput}
-            onChange={(event) => setFullNameInput(event.target.value)}
-            placeholder="Full name"
-            className="w-full rounded-lg border border-zinc-700 bg-[#0f1014] px-3 py-2 text-zinc-200 focus:border-[#00c33f] focus:outline-none"
-          />
-          <input
-            value={usernameInput}
-            onChange={(event) => setUsernameInput(event.target.value)}
-            placeholder="Username"
-            className="w-full rounded-lg border border-zinc-700 bg-[#0f1014] px-3 py-2 text-zinc-200 focus:border-[#00c33f] focus:outline-none"
-          />
-          <textarea
-            value={bioInput}
-            onChange={(event) => setBioInput(event.target.value)}
-            placeholder="Bio"
-            rows={2}
-            className="w-full resize-none rounded-lg border border-zinc-700 bg-[#0f1014] px-3 py-2 text-zinc-200 focus:border-[#00c33f] focus:outline-none"
-          />
-        </div>
-      ) : (
-        <>
-          <p className="mt-3 text-3xl font-bold">{displayName}</p>
-          <p className="text-zinc-500">{profileHandle}</p>
-          <p className="mt-2 text-zinc-300">{bio}</p>
-        </>
-      )}
+      <p className="mt-3 text-2xl font-bold leading-tight">{displayName}</p>
+      <p className="text-zinc-500">{profileHandle}</p>
+      <p className="mt-2 line-clamp-2 text-zinc-300">{bio}</p>
 
       <p className="mt-3 text-zinc-400">
         {following} Following {followers} Followers
       </p>
-    </div>
+    </button>
   );
 };
 

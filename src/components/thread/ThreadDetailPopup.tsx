@@ -1,4 +1,4 @@
-import type { FormEvent, RefObject } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import { Box, Text } from "@chakra-ui/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -33,8 +33,11 @@ type ThreadDetailPopupProps = {
   onReplyImageFileChange: (file: File | null) => void;
   replyImageInputRef: RefObject<HTMLInputElement | null>;
   onOpenReplyImagePicker: () => void;
+  onClearReplyImage: () => void;
   onSubmitReply: (event: FormEvent) => void;
   isSubmittingReply: boolean;
+  onUpdateReply: (threadId: number, replyId: number, content: string) => Promise<void>;
+  onDeleteReply: (threadId: number, replyId: number) => Promise<void>;
 };
 
 const ThreadDetailPopup = ({
@@ -54,12 +57,99 @@ const ThreadDetailPopup = ({
   onReplyImageFileChange,
   replyImageInputRef,
   onOpenReplyImagePicker,
+  onClearReplyImage,
   onSubmitReply,
   isSubmittingReply,
+  onUpdateReply,
+  onDeleteReply,
 }: ThreadDetailPopupProps) => {
+  const [editingReplyId, setEditingReplyId] = useState<number | null>(null);
+  const [editingReplyContent, setEditingReplyContent] = useState("");
+  const [updatingReplyId, setUpdatingReplyId] = useState<number | null>(null);
+  const [deletingReplyId, setDeletingReplyId] = useState<number | null>(null);
+  const [openedReplyMenuId, setOpenedReplyMenuId] = useState<number | null>(null);
+
   if (!isOpen) {
     return null;
   }
+
+  const handleStartEditReply = (replyId: number, currentContent: string | null) => {
+    setOpenedReplyMenuId(null);
+    setEditingReplyId(replyId);
+    setEditingReplyContent(currentContent ?? "");
+  };
+
+  const handleCancelEditReply = () => {
+    setEditingReplyId(null);
+    setEditingReplyContent("");
+  };
+
+  const handleSaveEditReply = async (threadId: number, replyId: number) => {
+    try {
+      setUpdatingReplyId(replyId);
+      await onUpdateReply(threadId, replyId, editingReplyContent);
+      handleCancelEditReply();
+    } catch {
+      // Error is handled in parent via thread detail error state.
+    } finally {
+      setUpdatingReplyId(null);
+    }
+  };
+
+  const handleDeleteReply = async (threadId: number, replyId: number) => {
+    const confirmed = window.confirm("Hapus reply ini?");
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setOpenedReplyMenuId(null);
+      setDeletingReplyId(replyId);
+      await onDeleteReply(threadId, replyId);
+      if (editingReplyId === replyId) {
+        handleCancelEditReply();
+      }
+    } catch {
+      // Error is handled in parent via thread detail error state.
+    } finally {
+      setDeletingReplyId(null);
+    }
+  };
+
+  const renderReplyActionMenu = (
+    threadId: number,
+    replyId: number,
+    content: string | null,
+  ) => (
+    <div className="relative ml-auto">
+      <button
+        type="button"
+        onClick={() =>
+          setOpenedReplyMenuId((prev) => (prev === replyId ? null : replyId))
+        }
+        className="rounded-full px-2 py-0.5 text-sm text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200">
+        ...
+      </button>
+
+      {openedReplyMenuId === replyId ? (
+        <div className="absolute right-0 top-7 z-20 min-w-[120px] overflow-hidden rounded-lg border border-zinc-700 bg-[#20232b] shadow-xl">
+          <button
+            type="button"
+            onClick={() => handleStartEditReply(replyId, content)}
+            className="block w-full px-3 py-2 text-left text-xs text-zinc-100 transition hover:bg-zinc-700">
+            Edit
+          </button>
+          <button
+            type="button"
+            disabled={deletingReplyId === replyId}
+            onClick={() => void handleDeleteReply(threadId, replyId)}
+            className="block w-full border-t border-zinc-700 px-3 py-2 text-left text-xs text-red-400 transition hover:bg-zinc-700 disabled:opacity-70">
+            {deletingReplyId === replyId ? "Deleting..." : "Delete"}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
 
   return (
     <div
@@ -223,6 +313,12 @@ const ThreadDetailPopup = ({
                         className="max-h-[220px] w-auto max-w-full object-contain"
                       />
                     </div>
+                    <button
+                      type="button"
+                      onClick={onClearReplyImage}
+                      className="ml-2 text-xs text-zinc-400 transition hover:text-zinc-200">
+                      Cancel image
+                    </button>
                   </div>
                 ) : null}
               </form>
@@ -264,8 +360,43 @@ const ThreadDetailPopup = ({
                             <p className="text-zinc-500">
                               {formatThreadRelativeTime(comment.created_at)}
                             </p>
+                            {comment.user.id === authUserId ? (
+                              editingReplyId === comment.id
+                                ? null
+                                : renderReplyActionMenu(
+                                    threadDetail.id,
+                                    comment.id,
+                                    comment.content,
+                                  )
+                            ) : null}
                           </div>
-                          {comment.content ? (
+                          {editingReplyId === comment.id ? (
+                            <div className="mt-2">
+                              <textarea
+                                value={editingReplyContent}
+                                onChange={(event) => setEditingReplyContent(event.target.value)}
+                                rows={3}
+                                className="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:border-zinc-500 focus:outline-none"
+                              />
+                              <div className="mt-2 flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={handleCancelEditReply}
+                                  className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800">
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={updatingReplyId === comment.id}
+                                  onClick={() =>
+                                    void handleSaveEditReply(threadDetail.id, comment.id)
+                                  }
+                                  className="rounded-full bg-[#00b733] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#00c33f] disabled:opacity-70">
+                                  {updatingReplyId === comment.id ? "Saving..." : "Save"}
+                                </button>
+                              </div>
+                            </div>
+                          ) : comment.content ? (
                             <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-zinc-200">
                               {comment.content}
                             </p>
@@ -276,6 +407,78 @@ const ThreadDetailPopup = ({
                               alt="reply"
                               className="mt-2 max-h-[340px] w-auto max-w-full rounded-xl border border-zinc-700 object-contain"
                             />
+                          ) : null}
+
+                          {comment.replies.length > 0 ? (
+                            <div className="mt-3 space-y-3 border-l border-zinc-700 pl-3">
+                              {comment.replies.map((reply) => (
+                                <div key={reply.id}>
+                                  <div className="flex flex-wrap items-center gap-x-2 text-sm">
+                                    <p className="font-semibold text-zinc-200">
+                                      {reply.user.full_name || reply.user.username}
+                                    </p>
+                                    <p className="text-zinc-500">@{reply.user.username}</p>
+                                    <p className="text-zinc-600">-</p>
+                                    <p className="text-zinc-500">
+                                      {formatThreadRelativeTime(reply.created_at)}
+                                    </p>
+                                    {reply.user.id === authUserId ? (
+                                      editingReplyId === reply.id
+                                        ? null
+                                        : renderReplyActionMenu(
+                                            threadDetail.id,
+                                            reply.id,
+                                            reply.content,
+                                          )
+                                    ) : null}
+                                  </div>
+
+                                  {editingReplyId === reply.id ? (
+                                    <div className="mt-2">
+                                      <textarea
+                                        value={editingReplyContent}
+                                        onChange={(event) =>
+                                          setEditingReplyContent(event.target.value)
+                                        }
+                                        rows={3}
+                                        className="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:border-zinc-500 focus:outline-none"
+                                      />
+                                      <div className="mt-2 flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={handleCancelEditReply}
+                                          className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800">
+                                          Cancel
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={updatingReplyId === reply.id}
+                                          onClick={() =>
+                                            void handleSaveEditReply(
+                                              threadDetail.id,
+                                              reply.id,
+                                            )
+                                          }
+                                          className="rounded-full bg-[#00b733] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#00c33f] disabled:opacity-70">
+                                          {updatingReplyId === reply.id ? "Saving..." : "Save"}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : reply.content ? (
+                                    <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-zinc-200">
+                                      {reply.content}
+                                    </p>
+                                  ) : null}
+                                  {reply.image ? (
+                                    <img
+                                      src={reply.image}
+                                      alt="reply child"
+                                      className="mt-2 max-h-[260px] w-auto max-w-full rounded-lg border border-zinc-700 object-contain"
+                                    />
+                                  ) : null}
+                                </div>
+                              ))}
+                            </div>
                           ) : null}
                         </div>
                       </div>

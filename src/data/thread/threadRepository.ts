@@ -124,6 +124,20 @@ export const threadRepository = {
     });
   },
 
+  async updateComment(
+    threadId: number,
+    commentId: number,
+    payload: { content: string | null },
+  ): Promise<void> {
+    await api.put(`/threads/${threadId}/comments/${commentId}`, {
+      content: payload.content,
+    });
+  },
+
+  async deleteComment(threadId: number, commentId: number): Promise<void> {
+    await api.delete(`/threads/${threadId}/comments/${commentId}`);
+  },
+
   async like(threadId: number): Promise<void> {
     await api.post(`/threads/${threadId}/likes`);
   },

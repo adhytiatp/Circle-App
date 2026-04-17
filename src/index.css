@@ -73,9 +73,16 @@ html[data-theme="day"] .bg-\[\#1b1b1f\] {
   background-color: #f4f7fc !important;
 }
 
+html[data-theme="day"] .bg-\[\#0f1014\]\/95 {
+  background-color: rgba(244, 247, 252, 0.95) !important;
+}
+
 html[data-theme="day"] .bg-zinc-900\/80,
 html[data-theme="day"] .bg-zinc-900\/60,
-html[data-theme="day"] .bg-zinc-900\/40 {
+html[data-theme="day"] .bg-zinc-900\/40,
+html[data-theme="day"] .bg-zinc-900\/70,
+html[data-theme="day"] .bg-zinc-800\/60,
+html[data-theme="day"] .bg-zinc-800\/40 {
   background-color: #ffffff !important;
 }
 
@@ -90,6 +97,14 @@ html[data-theme="day"] .border-zinc-800 {
 
 html[data-theme="day"] .border-zinc-700 {
   border-color: #c8d2df !important;
+}
+
+html[data-theme="day"] .border-zinc-600 {
+  border-color: #aebcd0 !important;
+}
+
+html[data-theme="day"] .border-zinc-500 {
+  border-color: #9eafc7 !important;
 }
 
 html[data-theme="day"] .text-zinc-100,
@@ -119,12 +134,24 @@ html[data-theme="day"] .hover\:bg-zinc-800:hover {
   background-color: #e9eef6 !important;
 }
 
+html[data-theme="day"] .hover\:bg-zinc-900:hover {
+  background-color: #e7edf7 !important;
+}
+
 html[data-theme="day"] .hover\:border-zinc-700:hover {
   border-color: #b7c4d6 !important;
 }
 
 html[data-theme="day"] .image-upload-trigger {
   border-color: rgba(0, 170, 60, 0.45);
+}
+
+html[data-theme="day"] .app-sidebar .bg-zinc-900\/70 {
+  background-color: #dfe7f3 !important;
+}
+
+html[data-theme="day"] .app-sidebar .text-zinc-300 {
+  color: #334155 !important;
 }
 
 @keyframes uploadPulse {

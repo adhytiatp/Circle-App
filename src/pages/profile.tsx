@@ -353,6 +353,34 @@ const Profile = () => {
     }
   };
 
+  const handleUpdateDetailReply = async (
+    threadId: number,
+    replyId: number,
+    content: string,
+  ) => {
+    try {
+      setThreadDetailError("");
+      await threadRepository.updateComment(threadId, replyId, {
+        content: content.trim() || null,
+      });
+      await Promise.all([loadThreadDetailPopup(threadId), loadThreads()]);
+    } catch {
+      setThreadDetailError("Gagal mengubah reply.");
+      throw new Error("Failed to update reply");
+    }
+  };
+
+  const handleDeleteDetailReply = async (threadId: number, replyId: number) => {
+    try {
+      setThreadDetailError("");
+      await threadRepository.deleteComment(threadId, replyId);
+      await Promise.all([loadThreadDetailPopup(threadId), loadThreads()]);
+    } catch {
+      setThreadDetailError("Gagal menghapus reply.");
+      throw new Error("Failed to delete reply");
+    }
+  };
+
   const handleOpenEditProfile = () => {
     setFullNameInput(activeProfile?.full_name ?? "");
     setUsernameInput(activeProfile?.username ?? "");
@@ -590,8 +618,16 @@ const Profile = () => {
         onReplyImageFileChange={setDetailReplyImageFile}
         replyImageInputRef={detailReplyImageInputRef}
         onOpenReplyImagePicker={() => detailReplyImageInputRef.current?.click()}
+        onClearReplyImage={() => {
+          setDetailReplyImageFile(null);
+          if (detailReplyImageInputRef.current) {
+            detailReplyImageInputRef.current.value = "";
+          }
+        }}
         onSubmitReply={handleSubmitDetailReply}
         isSubmittingReply={isSubmittingDetailReply}
+        onUpdateReply={handleUpdateDetailReply}
+        onDeleteReply={handleDeleteDetailReply}
       />
 
       <EditProfileModal

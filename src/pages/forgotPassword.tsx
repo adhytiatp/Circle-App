@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axiosClient";
+import { AuthAlert, AuthCard } from "../components/auth";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -34,46 +35,31 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="auth-shell min-h-screen px-6 py-10">
-      <div className="auth-card mx-auto w-full max-w-[460px] rounded-3xl border border-zinc-800/80 bg-[#11131a]/95 p-8 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur">
-        <h1 className="text-[#00c33f] text-5xl font-bold mb-2">Stack</h1>
-        <h2 className="text-[34px] leading-tight font-semibold text-[#f8fafc] mb-7">
-          Forgot password
-        </h2>
+    <AuthCard title="Stack" subtitle="Forgot password">
+      {error ? <AuthAlert type="error" message={error} /> : null}
+      {success ? <AuthAlert type="success" message={success} /> : null}
 
-        {error ? (
-          <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-            {error}
-          </div>
-        ) : null}
-        {success ? (
-          <div className="mb-4 rounded-xl border border-green-500/40 bg-green-500/10 px-3 py-2 text-sm text-green-300">
-            {success}
-          </div>
-        ) : null}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <input
+          type="email"
+          placeholder="Email *"
+          className="rounded-xl border border-zinc-700 bg-[#0e1117] p-3 text-[#e5e7eb] focus:border-[#00c33f] focus:outline-none"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <button className="rounded-full bg-[#00b733] py-3 font-bold text-white transition-all hover:bg-[#00c33f]">
+          Send Instruction
+        </button>
+      </form>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <input
-            type="email"
-            placeholder="Email *"
-            className="rounded-xl border border-zinc-700 bg-[#0e1117] p-3 text-[#e5e7eb] focus:outline-none focus:border-[#00c33f]"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <button className="bg-[#00b733] text-white font-bold py-3 rounded-full hover:bg-[#00c33f] transition-all">
-            Send Instruction
-          </button>
-        </form>
-
-        <p className="mt-5 text-sm text-zinc-400">
-          Already have account?{" "}
-          <Link to="/login" className="text-[#00c33f] font-semibold">
-            Login
-          </Link>
-        </p>
-      </div>
-    </div>
+      <p className="mt-5 text-sm text-zinc-400">
+        Already have account?{" "}
+        <Link to="/login" className="font-semibold text-[#00c33f]">
+          Login
+        </Link>
+      </p>
+    </AuthCard>
   );
 };
 

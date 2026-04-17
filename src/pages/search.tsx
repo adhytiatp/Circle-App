@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -6,14 +6,12 @@ import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import type { RootState } from "../store";
 import { logout } from "../store/authSlice";
 import { clearProfile } from "../store/profileSlice";
-import { LeftSidebar, RightSidebar, getInitials } from "../components/home";
+import { LeftSidebar, RightSidebar } from "../components/home";
+import { SearchThreadsSection, SearchUsersSection } from "../components/search";
 import { useSuggestedUsers } from "../presentation/home/useSuggestedUsers";
 import { searchRepository, type SearchUser } from "../data/search/searchRepository";
 import { followRepository } from "../data/profile/followRepository";
 import type { Thread } from "../domain/thread/entities";
-import { formatThreadRelativeTime } from "../domain/thread/useCases";
-
-type SearchTab = "users" | "threads";
 
 const SearchPage = () => {
   const dispatch = useDispatch();
@@ -21,8 +19,6 @@ const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const authUser = useSelector((state: RootState) => state.auth.user);
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const tab: SearchTab =
-    searchParams.get("tab") === "threads" ? "threads" : "users";
 
   const [users, setUsers] = useState<SearchUser[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -42,19 +38,7 @@ const SearchPage = () => {
   useEffect(() => {
     const timeoutId = window.setTimeout(async () => {
       const trimmed = query.trim();
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          next.set("tab", tab);
-          if (trimmed) {
-            next.set("q", trimmed);
-          } else {
-            next.delete("q");
-          }
-          return next;
-        },
-        { replace: true },
-      );
+      setSearchParams(trimmed ? { q: trimmed } : {}, { replace: true });
 
       if (!trimmed) {
         setUsers([]);
@@ -67,15 +51,12 @@ const SearchPage = () => {
       try {
         setIsLoading(true);
         setError("");
-        if (tab === "users") {
-          const data = await searchRepository.searchUsers(trimmed);
-          setUsers(data);
-          setThreads([]);
-        } else {
-          const data = await searchRepository.searchThreads(trimmed);
-          setThreads(data);
-          setUsers([]);
-        }
+        const [usersData, threadsData] = await Promise.all([
+          searchRepository.searchUsers(trimmed),
+          searchRepository.searchThreads(trimmed),
+        ]);
+        setUsers(usersData);
+        setThreads(threadsData);
       } catch {
         setError("Gagal memuat hasil pencarian.");
       } finally {
@@ -86,15 +67,7 @@ const SearchPage = () => {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [query, setSearchParams, tab]);
-
-  const placeholderText = useMemo(
-    () =>
-      tab === "users"
-        ? "Cari user (nama / username)"
-        : "Cari thread (konten / nama user / username)",
-    [tab],
-  );
+  }, [query, setSearchParams]);
 
   const handleToggleFollowUser = async (user: SearchUser) => {
     if (!authUser || user.id === authUser.id || actionLoadingUserId) {
@@ -143,32 +116,9 @@ const SearchPage = () => {
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={placeholderText}
+                placeholder="Cari user atau thread posting..."
                 className="w-full rounded-full border border-zinc-700 bg-zinc-800/60 py-2 pl-10 pr-4 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
               />
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              <button
-                type="button"
-                onClick={() => setSearchParams({ tab: "users", q: query.trim() })}
-                className={`rounded-lg border px-3 py-2 transition ${
-                  tab === "users"
-                    ? "border-[#00b733] bg-[#00b733]/10 text-zinc-100"
-                    : "border-zinc-700 text-zinc-400 hover:text-zinc-200"
-                }`}>
-                Users
-              </button>
-              <button
-                type="button"
-                onClick={() => setSearchParams({ tab: "threads", q: query.trim() })}
-                className={`rounded-lg border px-3 py-2 transition ${
-                  tab === "threads"
-                    ? "border-[#00b733] bg-[#00b733]/10 text-zinc-100"
-                    : "border-zinc-700 text-zinc-400 hover:text-zinc-200"
-                }`}>
-                Threads
-              </button>
             </div>
           </header>
 
@@ -180,117 +130,22 @@ const SearchPage = () => {
             </p>
           ) : isLoading ? (
             <p className="px-4 py-6 text-sm text-zinc-500">Mencari...</p>
-          ) : tab === "users" ? (
-            users.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-zinc-500">User tidak ditemukan.</p>
-            ) : (
-              <div>
-                {users.map((user) => {
-                  const displayName = user.full_name || user.username;
-                  const isSelf = user.id === authUser?.id;
-                  return (
-                    <div
-                      key={user.id}
-                      className="flex items-start justify-between gap-3 border-b border-zinc-800 px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/profile/${user.username}`)}
-                        className="flex min-w-0 flex-1 items-start gap-3 text-left">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#ffd9a8] via-[#f4c8ff] to-[#9ad9ff] text-sm font-bold text-zinc-900">
-                          {user.photo_profile ? (
-                            <img
-                              src={user.photo_profile}
-                              alt={displayName}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            getInitials(displayName)
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-zinc-100">
-                            {displayName}
-                          </p>
-                          <p className="truncate text-xs text-zinc-500">@{user.username}</p>
-                          {user.bio ? (
-                            <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{user.bio}</p>
-                          ) : null}
-                        </div>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isSelf || actionLoadingUserId === user.id}
-                        onClick={() => void handleToggleFollowUser(user)}
-                        className={`rounded-full border px-3 py-1 text-xs disabled:opacity-60 ${
-                          isSelf
-                            ? "border-zinc-700 text-zinc-500"
-                            : user.is_following
-                              ? "border-zinc-600 text-zinc-300"
-                              : "border-zinc-500 text-zinc-100"
-                        }`}>
-                        {isSelf
-                          ? "You"
-                          : actionLoadingUserId === user.id
-                            ? "Updating..."
-                            : user.is_following
-                              ? "Following"
-                              : "Follow"}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )
-          ) : threads.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-zinc-500">Thread tidak ditemukan.</p>
           ) : (
             <div>
-              {threads.map((thread) => {
-                const authorName = thread.author.full_name || thread.author.username;
-                return (
-                  <button
-                    key={thread.id}
-                    type="button"
-                    onClick={() => navigate(`/threads/${thread.id}`)}
-                    className="block w-full border-b border-zinc-800 px-4 py-3 text-left transition hover:bg-zinc-900/40">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#ffd9a8] via-[#f4c8ff] to-[#9ad9ff] text-sm font-bold text-zinc-900">
-                        {thread.author.photo_profile ? (
-                          <img
-                            src={thread.author.photo_profile}
-                            alt={authorName}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          getInitials(authorName)
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-semibold text-zinc-100">{authorName}</span>
-                          <span className="text-zinc-500">@{thread.author.username}</span>
-                          <span className="text-zinc-600">-</span>
-                          <span className="text-zinc-500">
-                            {formatThreadRelativeTime(thread.created_at)}
-                          </span>
-                        </div>
-                        {thread.content ? (
-                          <p className="mt-1 line-clamp-3 text-sm text-zinc-200">
-                            {thread.content}
-                          </p>
-                        ) : null}
-                        {thread.image ? (
-                          <img
-                            src={thread.image}
-                            alt="thread"
-                            className="mt-2 max-h-[220px] w-auto max-w-full rounded-xl border border-zinc-700 object-contain"
-                          />
-                        ) : null}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              <SearchUsersSection
+                users={users}
+                authUserId={authUser?.id}
+                actionLoadingUserId={actionLoadingUserId}
+                onClickUser={(username) => navigate(`/profile/${username}`)}
+                onToggleFollow={(user) => {
+                  void handleToggleFollowUser(user);
+                }}
+              />
+              <SearchThreadsSection
+                threads={threads}
+                usersCount={users.length}
+                onOpenThread={(threadId) => navigate(`/threads/${threadId}`)}
+              />
             </div>
           )}
         </main>

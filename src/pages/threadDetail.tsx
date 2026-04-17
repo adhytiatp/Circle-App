@@ -156,6 +156,8 @@ const ThreadDetail = () => {
             "thread.liked",
             "thread.unliked",
             "thread.comment.created",
+            "thread.comment.updated",
+            "thread.comment.deleted",
           ]);
 
           if (payload.event && realtimeEvents.has(payload.event)) {
@@ -244,6 +246,34 @@ const ThreadDetail = () => {
     await loadThreadDetail();
   };
 
+  const handleUpdateReply = async (
+    threadId: number,
+    replyId: number,
+    content: string,
+  ) => {
+    try {
+      setError("");
+      await threadRepository.updateComment(threadId, replyId, {
+        content: content.trim() || null,
+      });
+      await loadThreadDetail();
+    } catch {
+      setError("Gagal mengubah reply.");
+      throw new Error("Failed to update reply");
+    }
+  };
+
+  const handleDeleteReply = async (threadId: number, replyId: number) => {
+    try {
+      setError("");
+      await threadRepository.deleteComment(threadId, replyId);
+      await loadThreadDetail();
+    } catch {
+      setError("Gagal menghapus reply.");
+      throw new Error("Failed to delete reply");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#0f1014] text-[#f5f5f5]">
       <div className="mx-auto flex min-h-screen w-full max-w-[1400px]">
@@ -273,6 +303,7 @@ const ThreadDetail = () => {
             onToggleLike={() => {
               void handleToggleLike();
             }}
+            authUserId={authUser?.id}
             profilePhoto={profilePhoto}
             displayName={displayName}
             replyContent={replyContent}
@@ -289,6 +320,8 @@ const ThreadDetail = () => {
             }}
             onSubmitReply={handleSubmitReply}
             isSubmittingReply={isSubmittingReply}
+            onUpdateReply={handleUpdateReply}
+            onDeleteReply={handleDeleteReply}
           />
         </main>
 

@@ -1,4 +1,5 @@
 import type { SuggestedUser } from "../../data/profile/followRepository";
+import MyProfileCard from "./MyProfileCard";
 import SuggestedCard from "./SuggestedCard";
 
 type RightSidebarProps = {
@@ -18,6 +19,8 @@ const RightSidebar = ({
 }: RightSidebarProps) => {
   return (
     <aside className="sticky top-0 hidden h-screen w-[350px] shrink-0 self-start overflow-y-auto bg-[#0f1014] px-5 py-6 xl:block">
+      <MyProfileCard />
+
       <SuggestedCard
         users={users}
         isLoading={isLoading}
