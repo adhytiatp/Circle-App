@@ -4,6 +4,7 @@ import { getWebSocketHub } from "./webSocketHubRegistry";
 
 export class WebSocketUserEventPublisher implements UserEventPublisher {
   publishFollowChanged(payload: FollowChangedPayload) {
+    // websocket realtime
     const hub = getWebSocketHub();
     if (!hub) {
       return;

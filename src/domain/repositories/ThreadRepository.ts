@@ -140,7 +140,36 @@ export interface ThreadRepository {
   ): Promise<{ id: number; created_by: number; content: string | null; image: string | null } | null>;
   findReplyById(
     replyId: number,
-  ): Promise<{ id: number; thread_id: number; parent_reply_id: number | null } | null>;
+  ): Promise<{
+    id: number;
+    thread_id: number;
+    parent_reply_id: number | null;
+    user_id: number;
+    content: string | null;
+    image: string | null;
+  } | null>;
+  updateReplyById(
+    replyId: number,
+    data: {
+      content: string | null;
+      updated_by: number;
+    },
+  ): Promise<{
+    id: number;
+    thread_id: number;
+    parent_reply_id: number | null;
+    content: string | null;
+    image: string | null;
+    created_at: Date;
+    user_id: number;
+    user: {
+      id: number;
+      username: string;
+      full_name: string | null;
+      photo_profile: string | null;
+    };
+  }>;
+  deleteReplyById(replyId: number): Promise<void>;
   findLikeByThreadAndUser(
     threadId: number,
     userId: number,

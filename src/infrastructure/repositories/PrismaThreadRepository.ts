@@ -88,7 +88,46 @@ export class PrismaThreadRepository implements ThreadRepository {
         id: true,
         thread_id: true,
         parent_reply_id: true,
+        user_id: true,
+        content: true,
+        image: true,
       },
+    });
+  }
+
+  async updateReplyById(
+    replyId: number,
+    data: { content: string | null; updated_by: number },
+  ) {
+    return prisma.reply.update({
+      where: { id: replyId },
+      data: {
+        content: data.content,
+        updated_by: data.updated_by,
+      },
+      select: {
+        id: true,
+        thread_id: true,
+        parent_reply_id: true,
+        content: true,
+        image: true,
+        created_at: true,
+        user_id: true,
+        user: {
+          select: {
+            id: true,
+            username: true,
+            full_name: true,
+            photo_profile: true,
+          },
+        },
+      },
+    });
+  }
+
+  async deleteReplyById(replyId: number) {
+    await prisma.reply.delete({
+      where: { id: replyId },
     });
   }
 

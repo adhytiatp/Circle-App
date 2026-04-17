@@ -29,6 +29,16 @@ type ThreadCommentCreatedPayload = {
   parentReplyId: number | null;
 };
 
+type ThreadCommentUpdatedPayload = {
+  threadId: number;
+  commentId: number;
+};
+
+type ThreadCommentDeletedPayload = {
+  threadId: number;
+  commentId: number;
+};
+
 export interface ThreadEventPublisher {
   publishThreadCreated(payload: ThreadCreatedPayload): void;
   publishThreadUpdated(payload: ThreadUpdatedPayload): void;
@@ -36,4 +46,6 @@ export interface ThreadEventPublisher {
   publishThreadLiked(payload: ThreadLikeChangedPayload): void;
   publishThreadUnliked(payload: ThreadLikeChangedPayload): void;
   publishThreadCommentCreated(payload: ThreadCommentCreatedPayload): void;
+  publishThreadCommentUpdated(payload: ThreadCommentUpdatedPayload): void;
+  publishThreadCommentDeleted(payload: ThreadCommentDeletedPayload): void;
 }

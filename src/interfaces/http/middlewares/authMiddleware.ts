@@ -11,6 +11,7 @@ export const authenticate = (
   res: Response,
   next: NextFunction,
 ) => {
+  // jwt token
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {

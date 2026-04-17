@@ -150,6 +150,35 @@ export const getThreadComments = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const updateThreadReply = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await threadService.updateReply({
+      userId: req.user?.id,
+      threadId: Number(req.params.id),
+      replyId: Number(req.params.commentId),
+      content: req.body?.content,
+    });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
+export const deleteThreadReply = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await threadService.deleteReply({
+      userId: req.user?.id,
+      threadId: Number(req.params.id),
+      replyId: Number(req.params.commentId),
+    });
+
+    return res.status(200).json(result);
+  } catch (error) {
+    return handleError(error, res);
+  }
+};
+
 export const deleteThread = async (req: AuthRequest, res: Response) => {
   try {
     const result = await threadService.deleteThread({

@@ -308,6 +308,95 @@ export class ThreadService {
     return { data: comments };
   }
 
+  async updateReply(input: {
+    userId?: number;
+    threadId: number;
+    replyId: number;
+    content?: string | null;
+  }) {
+    const { userId, threadId, replyId, content } = input;
+
+    if (!userId) {
+      throw new AppError("User tidak terautentikasi", 401);
+    }
+
+    if (!Number.isInteger(threadId) || !Number.isInteger(replyId)) {
+      throw new AppError("ID thread atau reply tidak valid", 400);
+    }
+
+    const reply = await this.threadRepository.findReplyById(replyId);
+    if (!reply) {
+      throw new AppError("Reply tidak ditemukan", 404);
+    }
+
+    if (reply.thread_id !== threadId) {
+      throw new AppError("Reply tidak berada di thread yang sama", 400);
+    }
+
+    if (reply.user_id !== userId) {
+      throw new AppError("Kamu tidak punya akses untuk mengedit reply ini", 403);
+    }
+
+    const trimmedContent = content?.trim() ?? "";
+    if (!trimmedContent && !reply.image) {
+      throw new AppError("Reply tidak boleh kosong", 400);
+    }
+
+    const updatedReply = await this.threadRepository.updateReplyById(replyId, {
+      content: trimmedContent || null,
+      updated_by: userId,
+    });
+
+    this.threadEventPublisher?.publishThreadCommentUpdated({
+      threadId,
+      commentId: replyId,
+    });
+
+    return {
+      message: "Reply berhasil diperbarui",
+      data: updatedReply,
+    };
+  }
+
+  async deleteReply(input: {
+    userId?: number;
+    threadId: number;
+    replyId: number;
+  }) {
+    const { userId, threadId, replyId } = input;
+
+    if (!userId) {
+      throw new AppError("User tidak terautentikasi", 401);
+    }
+
+    if (!Number.isInteger(threadId) || !Number.isInteger(replyId)) {
+      throw new AppError("ID thread atau reply tidak valid", 400);
+    }
+
+    const reply = await this.threadRepository.findReplyById(replyId);
+    if (!reply) {
+      throw new AppError("Reply tidak ditemukan", 404);
+    }
+
+    if (reply.thread_id !== threadId) {
+      throw new AppError("Reply tidak berada di thread yang sama", 400);
+    }
+
+    if (reply.user_id !== userId) {
+      throw new AppError("Kamu tidak punya akses untuk menghapus reply ini", 403);
+    }
+
+    await this.threadRepository.deleteReplyById(replyId);
+    this.threadEventPublisher?.publishThreadCommentDeleted({
+      threadId,
+      commentId: replyId,
+    });
+
+    return {
+      message: "Reply berhasil dihapus",
+    };
+  }
+
   async deleteThread(input: { userId?: number; threadId: number }) {
     const { userId, threadId } = input;
 

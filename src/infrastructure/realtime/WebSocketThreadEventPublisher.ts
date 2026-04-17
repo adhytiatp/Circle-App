@@ -9,6 +9,7 @@ export class WebSocketThreadEventPublisher implements ThreadEventPublisher {
     created_at: Date;
     created_by: number;
   }) {
+    // websocket realtime
     const hub = getWebSocketHub();
     if (!hub) {
       return;
@@ -86,6 +87,36 @@ export class WebSocketThreadEventPublisher implements ThreadEventPublisher {
 
     hub.broadcast({
       event: "thread.comment.created",
+      data: payload,
+    });
+  }
+
+  publishThreadCommentUpdated(payload: {
+    threadId: number;
+    commentId: number;
+  }) {
+    const hub = getWebSocketHub();
+    if (!hub) {
+      return;
+    }
+
+    hub.broadcast({
+      event: "thread.comment.updated",
+      data: payload,
+    });
+  }
+
+  publishThreadCommentDeleted(payload: {
+    threadId: number;
+    commentId: number;
+  }) {
+    const hub = getWebSocketHub();
+    if (!hub) {
+      return;
+    }
+
+    hub.broadcast({
+      event: "thread.comment.deleted",
       data: payload,
     });
   }
